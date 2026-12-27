@@ -1,0 +1,80 @@
+
+services:
+  # React frontend + Nginx
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: foodrush-frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Node.js + Express backend
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: foodrush-backend
+    environment:
+      PORT: 5000
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:8080}
+      MONGO_URI: mongodb://mongo:27017/foodrush
+
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in root .env}
+      JWT_EXPIRES_IN: 7d
+
+      ADMIN_USERNAME: ${ADMIN_USERNAME:?Set ADMIN_USERNAME in root .env}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in root .env}
+
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      EMAIL_FROM: ${EMAIL_FROM:-}
+
+      ORDER_PREPARING_AFTER_SECONDS: ${ORDER_PREPARING_AFTER_SECONDS:-15}
+      ORDER_OUT_FOR_DELIVERY_AFTER_SECONDS: ${ORDER_OUT_FOR_DELIVERY_AFTER_SECONDS:-35}
+      ORDER_DELIVERED_AFTER_SECONDS: ${ORDER_DELIVERED_AFTER_SECONDS:-60}
+
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:5000/').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+    restart: unless-stopped
+
+  # MongoDB database
+  mongo:
+    image: mongo:7
+    container_name: foodrush-mongo
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test:
+        - CMD
+        - mongosh
+        - --quiet
+        - --eval
+        - "db.adminCommand('ping').ok"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+volumes:
+  mongo_data:

@@ -36,7 +36,6 @@ export const addressApi = {
 export const orderApi = {
   create: (payload) => apiRequest("/orders", { method: "POST", body: JSON.stringify(payload) }),
   validatePromo: (code) => apiRequest("/orders/validate-promo", { method: "POST", body: JSON.stringify({ code }) }),
-  confirmPayment: (orderId) => apiRequest(`/orders/${orderId}/confirm-payment`, { method: "POST" }),
   mine: () => apiRequest("/orders/mine"),
   get: (orderId) => apiRequest(`/orders/${orderId}`),
   cancel: (orderId) => apiRequest(`/orders/${orderId}/cancel`, { method: "PATCH" }),

@@ -90,7 +90,8 @@ Stay hungry, stay happy,
   );
 
 export const sendPasswordResetLinkEmail = (user, token) => {
-  const resetLink = `http://localhost:5173/reset-password?token=${token}&email=${encodeURIComponent(user.email)}`;
+  const frontendUrl = (env.frontendUrl || "http://localhost:5173").replace(/\/$/, "");
+  const resetLink = `${frontendUrl}/reset-password?token=${token}&email=${encodeURIComponent(user.email)}`;
   return sendEmail(
     user.email,
     "Need to unlock your account? 🔑 We've got you covered!",

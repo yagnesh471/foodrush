@@ -59,9 +59,9 @@ function OrderTracker({ initialOrderId }) {
     const pollInterval = setInterval(fetchOrder, 10000);
 
     // Connect to WebSocket
-    const socket = io(import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:5000', {
-      withCredentials: true
-    });
+    const socket = io({
+  withCredentials: true
+});
     
     socket.emit("join_order", initialOrderId);
     
